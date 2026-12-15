@@ -20,7 +20,6 @@ import org.lwjgl.opengl.GL15;
 import org.lwjgl.opengl.GL20;
 import org.lwjgl.opengl.GL30;
 import org.lwjgl.opengl.GL31;
-import org.lwjgl.opengl.GL33;
 import org.lwjgl.system.MemoryUtil;
 
 import java.nio.ByteBuffer;
@@ -136,7 +135,7 @@ final class GpuMotes {
             boolean ok = RingInstancer.available();
             if (ok) program = FeedbackProgram.load("mote.vsh");
             programState = ok && program != null ? 1 : 0;
-            if (programState == 0) GTORenders.LOGGER.error("GTORenders motes are unavailable on this OpenGL context");
+            if (ok && programState == 0) GTORenders.LOGGER.error("GTORenders motes are unavailable on this OpenGL context");
         }
         return programState == 1;
     }
@@ -335,7 +334,7 @@ final class GpuMotes {
             if (location < 0) continue;
             GL20.glEnableVertexAttribArray(location);
             GL20.glVertexAttribPointer(location, 4, GL11.GL_FLOAT, false, RECORD_BYTES, i * 16L);
-            GL33.glVertexAttribDivisor(location, 1);
+            InstancedAttributes.divisor(location, 1);
         }
     }
 

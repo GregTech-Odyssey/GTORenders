@@ -10,14 +10,12 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferUploader;
-import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
 import org.lwjgl.opengl.GL15;
 import org.lwjgl.opengl.GL20;
 import org.lwjgl.opengl.GL30;
 import org.lwjgl.opengl.GL31;
-import org.lwjgl.opengl.GL33;
 import org.lwjgl.system.MemoryUtil;
 
 import java.nio.ByteBuffer;
@@ -57,8 +55,7 @@ final class RingInstancer {
 
     static boolean available() {
         if (state < 0) {
-            var caps = GL.getCapabilities();
-            boolean supported = caps.OpenGL33 || caps.GL_ARB_instanced_arrays;
+            boolean supported = InstancedAttributes.available();
             if (supported) {
                 voxelProgram = FeedbackProgram.load("ring_voxel.vsh");
                 glowProgram = FeedbackProgram.load("ring_glow.vsh");
@@ -214,7 +211,7 @@ final class RingInstancer {
             if (location < 0) continue;
             GL20.glEnableVertexAttribArray(location);
             GL20.glVertexAttribPointer(location, 4, GL11.GL_FLOAT, false, RECORD_BYTES, (long) firstRecord * RECORD_BYTES + i * 16L);
-            GL33.glVertexAttribDivisor(location, divisor);
+            InstancedAttributes.divisor(location, divisor);
         }
     }
 
